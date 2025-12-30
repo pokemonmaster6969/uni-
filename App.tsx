@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { FileText, Upload, Database, Layout, Download, AlertCircle, CheckCircle2, ChevronRight, ChevronLeft, Trash2, FolderTree, RefreshCw, FileCode, Package, BarChart3, ListChecks } from 'lucide-react';
+import { FileText, Upload, Database, Layout, Download, AlertCircle, CheckCircle2, ChevronRight, ChevronLeft, Trash2, FolderTree, RefreshCw, FileCode, Package, BarChart3, ListChecks, Lock } from 'lucide-react';
 import { StepWizard } from './components/StepWizard';
+import { ClientPortal } from './components/ClientPortal';
 import { ProjectMetadata, ProjectStats, ProcessedData, Step, FileUploadStatus, ComparisonData } from './types';
 import { parseTableData, parseDGESummary, parseComparisonDGE, parseEnrichment, parseGTF } from './utils/excelParser';
 import { DEFAULT_TEMPLATE } from './constants';
@@ -57,6 +58,7 @@ const DEFAULT_TREE = `Deliverables
     └── multiqc_report.html`;
 
 export default function App() {
+  const [showPortal, setShowPortal] = useState(false);
   const [step, setStep] = useState<Step>(Step.METADATA);
   const [metadata, setMetadata] = useState<ProjectMetadata>(INITIAL_METADATA);
   const [stats, setStats] = useState<ProjectStats>(INITIAL_STATS);
@@ -851,23 +853,47 @@ export default function App() {
               <p className="text-sm text-slate-500 font-medium">RNA-Seq Report Generator</p>
             </div>
           </div>
-          <div className="text-right">
-             <div className="text-xs font-bold text-brand-orange uppercase tracking-widest mb-1">Comparisons</div>
-             <div className="flex items-center space-x-2 text-sm text-slate-600 bg-white px-3 py-1 rounded-full shadow-sm border border-slate-100">
-                <span className={`w-2 h-2 rounded-full ${Object.keys(processedData.comparisons).length > 0 ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`}></span>
-                <span>{Object.keys(processedData.comparisons).length} Loaded</span>
-             </div>
+          <div className="text-right flex items-center gap-4">
+             {/* Client Portal Toggle */}
+             {!showPortal ? (
+                <button
+                  onClick={() => setShowPortal(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 font-medium text-sm rounded-lg border border-slate-200 shadow-sm hover:border-brand-blue hover:text-brand-blue transition-all"
+                >
+                  <Lock size={16} /> Client Portal
+                </button>
+             ) : (
+                <div className="flex items-center gap-2 px-3 py-1 bg-brand-blue/10 text-brand-blue text-xs font-bold rounded-full uppercase tracking-wider">
+                  <div className="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></div>
+                  Portal Active
+                </div>
+             )}
+
+             {!showPortal && (
+               <div>
+                  <div className="text-xs font-bold text-brand-orange uppercase tracking-widest mb-1 text-right">Comparisons</div>
+                  <div className="flex items-center space-x-2 text-sm text-slate-600 bg-white px-3 py-1 rounded-full shadow-sm border border-slate-100">
+                      <span className={`w-2 h-2 rounded-full ${Object.keys(processedData.comparisons).length > 0 ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`}></span>
+                      <span>{Object.keys(processedData.comparisons).length} Loaded</span>
+                  </div>
+               </div>
+             )}
           </div>
         </div>
 
-        {/* Wizard Progress */}
-        <StepWizard currentStep={step} steps={['Metadata', 'Key Stats', 'Data Upload', 'Deliverables', 'Generate']} />
+        {/* Content Switcher */}
+        {showPortal ? (
+           <ClientPortal onLogout={() => setShowPortal(false)} />
+        ) : (
+           <>
+              {/* Wizard Progress */}
+              <StepWizard currentStep={step} steps={['Metadata', 'Key Stats', 'Data Upload', 'Deliverables', 'Generate']} />
 
-        {/* Main Content Card */}
-        <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden relative min-h-[600px] transition-all duration-300 flex flex-col">
-          
-          {/* Step 1: Metadata */}
-          {step === Step.METADATA && (
+              {/* Main Content Card */}
+              <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden relative min-h-[600px] transition-all duration-300 flex flex-col">
+
+                {/* Step 1: Metadata */}
+                {step === Step.METADATA && (
             <div className="p-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <h2 className="text-xl font-bold mb-6 flex items-center text-slate-800">
                 <FileText className="mr-2 text-brand-blue" /> Project Metadata
@@ -1173,31 +1199,33 @@ export default function App() {
              </div>
           )}
           
-          {/* Footer Nav */}
-          <div className="absolute bottom-0 left-0 right-0 p-6 bg-white/80 backdrop-blur-sm border-t border-slate-100 flex justify-between items-center z-10">
-            <button 
-                onClick={prevStep} 
-                disabled={step === 0}
-                className="flex items-center px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-                <ChevronLeft size={16} className="mr-1" /> Back
-            </button>
-            
-            <div className="text-xs font-medium text-slate-300">
-                Unigenome Report Builder v2.1
-            </div>
+                {/* Footer Nav */}
+                <div className="absolute bottom-0 left-0 right-0 p-6 bg-white/80 backdrop-blur-sm border-t border-slate-100 flex justify-between items-center z-10">
+                  <button
+                      onClick={prevStep}
+                      disabled={step === 0}
+                      className="flex items-center px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  >
+                      <ChevronLeft size={16} className="mr-1" /> Back
+                  </button>
 
-             {step < Step.GENERATE && (
-                <button 
-                    onClick={nextStep}
-                    className="flex items-center px-6 py-2.5 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800 shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 active:translate-y-0"
-                >
-                    Next <ChevronRight size={16} className="ml-1" />
-                </button>
-             )}
-          </div>
+                  <div className="text-xs font-medium text-slate-300">
+                      Unigenome Report Builder v2.1
+                  </div>
 
-        </div>
+                  {step < Step.GENERATE && (
+                      <button
+                          onClick={nextStep}
+                          className="flex items-center px-6 py-2.5 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800 shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 active:translate-y-0"
+                      >
+                          Next <ChevronRight size={16} className="ml-1" />
+                      </button>
+                  )}
+                </div>
+
+              </div>
+           </>
+        )}
       </div>
     </div>
   );

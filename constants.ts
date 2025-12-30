@@ -1092,7 +1092,7 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
             };
 
             safeText('header-project-id', meta.projectID);
-            safeText('dashboard-subtitle', `Project ID: ${meta.projectID} • ${meta.organism} • ${meta.date}`);
+            safeText('dashboard-subtitle', \`Project ID: \${meta.projectID} • \${meta.organism} • \${meta.date}\`);
             safeText('meta-sampleType', meta.sampleType);
             safeText('meta-shipping', meta.shippingCondition);
             safeText('meta-sampleNames', meta.sampleNames);
@@ -1107,10 +1107,10 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
             if(dataTable && data.dataStats && data.dataStats.length > 0) {
                 const headers = data.dataStats[0];
                 const rows = data.dataStats.slice(1);
-                dataTable.innerHTML = `
-                    <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-                    <tbody>${rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-                `;
+                dataTable.innerHTML = \`
+                    <thead><tr>\${headers.map(h => \`<th>\${h}</th>\`).join('')}</tr></thead>
+                    <tbody>\${rows.map(row => \`<tr>\${row.map(c => \`<td>\${c}</td>\`).join('')}</tr>\`).join('')}</tbody>
+                \`;
             }
 
             // --- 3. Mapping Table (Robust Injection) ---
@@ -1120,10 +1120,10 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
                 const rows = data.mappingStats.slice(1);
                 const tableEl = mappingTable.closest('table');
                 if(tableEl) {
-                    tableEl.innerHTML = `
-                        <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-                        <tbody>${rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-                    `;
+                    tableEl.innerHTML = \`
+                        <thead><tr>\${headers.map(h => \`<th>\${h}</th>\`).join('')}</tr></thead>
+                        <tbody>\${rows.map(row => \`<tr>\${row.map(c => \`<td>\${c}</td>\`).join('')}</tr>\`).join('')}</tbody>
+                    \`;
                 }
             }
 
@@ -1197,7 +1197,7 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
                                 y: {
                                     suggestedMin: 70,
                                     suggestedMax: 100,
-                                    ticks: { callback: (v) => `${v}%` }
+                                    ticks: { callback: (v) => \`\${v}%\` }
                                 },
                                 x: {
                                     ticks: { autoSkip: true, maxTicksLimit: 8 }
@@ -1217,30 +1217,30 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
             // --- Transcript Stats Table ---
             const transcriptTable = document.getElementById('transcriptTable');
             if(transcriptTable && data.transcriptStats && data.transcriptStats.length > 0) {
-                transcriptTable.innerHTML = data.transcriptStats.map(stat => `
+                transcriptTable.innerHTML = data.transcriptStats.map(stat => \`
                     <tr>
-                        <td>${stat.name}</td>
-                        <td class="cell-num">${stat.count.toLocaleString()}</td>
-                        <td class="cell-num">${stat.totalLen.toLocaleString()}</td>
-                        <td class="cell-num">${stat.meanLen.toLocaleString()}</td>
-                        <td class="cell-num">${stat.maxLen.toLocaleString()}</td>
+                        <td>\${stat.name}</td>
+                        <td class="cell-num">\${stat.count.toLocaleString()}</td>
+                        <td class="cell-num">\${stat.totalLen.toLocaleString()}</td>
+                        <td class="cell-num">\${stat.meanLen.toLocaleString()}</td>
+                        <td class="cell-num">\${stat.maxLen.toLocaleString()}</td>
                     </tr>
-                `).join('');
+                \`).join('');
             }
 
             // --- 4. DGE Table & Logic ---
             const dgeTable = document.querySelector('#dgeSummaryTable tbody');
             if(dgeTable && data.dgeSummary) {
                 dgeTable.innerHTML = data.dgeSummary.map(r => 
-                    `<tr>
-                        <td>${r.comp}</td>
-                        <td class="cell-num">${r.total}</td>
-                        <td class="cell-num">${r.downTotal}</td>
-                        <td class="cell-num">${r.upTotal}</td>
-                        <td><span class="badge badge-danger">${r.sigDown}</span></td>
-                        <td><span class="badge badge-success">${r.sigUp}</span></td>
-                        <td style="font-weight:bold" class="cell-num">${r.sig}</td>
-                    </tr>`
+                    \`<tr>
+                        <td>\${r.comp}</td>
+                        <td class="cell-num">\${r.total}</td>
+                        <td class="cell-num">\${r.downTotal}</td>
+                        <td class="cell-num">\${r.upTotal}</td>
+                        <td><span class="badge badge-danger">\${r.sigDown}</span></td>
+                        <td><span class="badge badge-success">\${r.sigUp}</span></td>
+                        <td style="font-weight:bold" class="cell-num">\${r.sig}</td>
+                    </tr>\`
                 ).join('');
             }
 
@@ -1296,7 +1296,7 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
                      if(!comp) return;
 
                      const descEl = document.getElementById('comp-desc');
-                     if(descEl) descEl.innerText = `${comp.name}: ${comp.description} (${comp.sigCount} Significant)`;
+                     if(descEl) descEl.innerText = \`\${comp.name}: \${comp.description} (\${comp.sigCount} Significant)\`;
 
                      // Charts
                      const commonOptions = {
@@ -1412,11 +1412,11 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
                          // Sort by count
                          const sortedGo = [...comp.goTerms].sort((a,b) => b.count - a.count).slice(0, 10);
                          goTable.innerHTML = sortedGo.map(g => 
-                            `<tr>
-                                <td>${g.category || 'BP'}</td>
-                                <td class="cell-num">${g.count}</td>
-                                <td>${g.term}</td>
-                            </tr>`
+                            \`<tr>
+                                <td>\${g.category || 'BP'}</td>
+                                <td class="cell-num">\${g.count}</td>
+                                <td>\${g.term}</td>
+                            </tr>\`
                          ).join('');
                      }
 
@@ -1469,14 +1469,14 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
 
                 // Inject Toggles into DGE section
                 compToggles.innerHTML = compIds.map((id, idx) => 
-                    `<button class="comp-btn ${idx === 0 ? 'active' : ''}" onclick="window.updateDGE('${id}', this)">${id}</button>`
+                    \`<button class="comp-btn \${idx === 0 ? 'active' : ''}" onclick="window.updateDGE('\${id}', this)">\${id}</button>\`
                 ).join('');
                 
                 // Inject Toggles into Functional Section
                 const funcToggles = document.getElementById('funcCompToggles');
                 if(funcToggles) {
                     funcToggles.innerHTML = compIds.map((id, idx) => 
-                        `<button class="comp-btn ${idx === 0 ? 'active' : ''}" onclick="window.updateDGE('${id}', this)">${id}</button>`
+                        \`<button class="comp-btn \${idx === 0 ? 'active' : ''}" onclick="window.updateDGE('\${id}', this)">\${id}</button>\`
                     ).join('');
                 }
                 
@@ -1528,15 +1528,15 @@ export const DEFAULT_TEMPLATE = `<!DOCTYPE html>
             const folderGrid = document.getElementById('folder-grid');
             if(folderGrid && data.deliverables) {
                 folderGrid.innerHTML = data.deliverables.map(f => 
-                    `<div class="folder">
+                    \`<div class="folder">
                         <div class="folder-icon-box">
                             <i data-lucide="folder" width="24" height="24" style="color: #F97316;"></i>
                         </div>
                         <div class="folder-info">
-                            <div class="folder-name">${f.name}</div>
-                            <div class="folder-desc">${f.desc}</div>
+                            <div class="folder-name">\${f.name}</div>
+                            <div class="folder-desc">\${f.desc}</div>
                         </div>
-                    </div>`
+                    </div>\`
                 ).join('');
             }
             
